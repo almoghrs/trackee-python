@@ -9025,7 +9025,7 @@
         "operationId": "createScan",
         "summary": "Start a bulk AI visibility scan",
         "tags": ["Scans"],
-        "description": "Runs a grid of prompts × engines as a background job. Returns a scan id immediately (status 'pending'); poll GET /v1/scans/:id until 'completed'. Costs 5 credits per check (prompts × engines), +8 with web search, +1 per check with sentiment. Charged upfront.",
+        "description": "Runs a grid of prompts × engines as a background job. Poll GET /v1/scans/:id until data.done is true. Check progress.failed even when the scan is completed. Costs 5 credits per check (prompts × engines), +8 with web search, +1 per check with sentiment. Charged upfront.",
         "requestBody": {
           "required": true,
           "content": {
