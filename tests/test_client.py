@@ -268,6 +268,7 @@ async def test_nullable_fields_and_model_overrides(asynchronous: bool) -> None:
             {
                 "brand_id": "id",
                 "cron_expression": "0 9 * * *",
+                "timezone": "America/New_York",
                 "engines": ["grok"],
                 "run_now": True,
             },
@@ -297,6 +298,7 @@ async def test_nullable_fields_and_model_overrides(asynchronous: bool) -> None:
     assert json.loads(requests[5].content) == {
         "brandId": "id",
         "cronExpression": "0 9 * * *",
+        "timezone": "America/New_York",
         "engines": ["grok"],
         "runNow": True,
     }
