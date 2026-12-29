@@ -49,11 +49,11 @@ Count each prompt separately for visibility checks, raw prompt runs and reports.
 - Add 1 for each Sol, Sonnet, Hydrogen or Grok model, or 2 for each Opus or Carbon. Luna, Haiku, Flash, Flash-Lite and Sonar models have no surcharge.
 - Add 2 per group of up to 3 engines using web search. Sentiment is included.
 
-With default models, ChatGPT, Claude, Gemini and Perplexity cost 3 credits per prompt. Adding Grok brings that to 4 (2 groups + Sonnet + Grok), or 8 with search on all five. A single Opus check costs 3 before search.
+For live checks with default models, ChatGPT, Claude, Gemini and Perplexity cost 3 credits per prompt. Adding Grok brings that to 4 (2 groups + Sonnet + Grok), or 8 with search on all five. A single Opus check costs 3 before search.
 
 Budget for all selected engines. Only successful engines count toward the final live or report charge. Bulk scans charge up front and support ChatGPT, Claude and Gemini only. Two prompts across those three defaults cost 4 credits, or 8 with search.
 
-For recurring checks, use the reports API at `/v1/reports` and check `estimatedCredits` before running. The SDK's legacy `trackers` methods target retired endpoints.
+For recurring checks, use the reports API at `/v1/reports` and check `estimatedCredits` before running. Reports support ChatGPT, Claude, Gemini and Perplexity. Perplexity requires web search in reports. The SDK's legacy `trackers` methods target retired endpoints.
 
 ## Resources
 
