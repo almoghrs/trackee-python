@@ -377,7 +377,13 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+                      "enum": [
+                        "chatgpt",
+                        "claude",
+                        "gemini",
+                        "perplexity",
+                        "grok"
+                      ]
                     },
                     "uniqueItems": true,
                     "minItems": 1
@@ -939,7 +945,13 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+                      "enum": [
+                        "chatgpt",
+                        "claude",
+                        "gemini",
+                        "perplexity",
+                        "grok"
+                      ]
                     },
                     "uniqueItems": true,
                     "minItems": 1
@@ -2131,7 +2143,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+              "enum": ["chatgpt", "claude", "gemini", "perplexity", "grok"]
             },
             "in": "query",
             "name": "engine",
@@ -2321,7 +2333,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+              "enum": ["chatgpt", "claude", "gemini", "perplexity", "grok"]
             },
             "in": "query",
             "name": "engine",
@@ -2540,7 +2552,7 @@
         "operationId": "getRank",
         "summary": "Google rank and AI Overview presence for a keyword",
         "tags": ["Rank"],
-        "description": "Returns where a domain ranks in Google organic results for a keyword, and whether it appears in the Google AI Overview. Pass a domain, or a brandId to use the brand's domain.",
+        "description": "Returns where a domain ranks in Google organic results for a keyword, and whether it appears in the Google AI Overview. Pass a domain, or a brandId to use the brand's domain. Costs 1 credit per call.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2760,7 +2772,7 @@
         "operationId": "getKeywords",
         "summary": "Search volume and metrics for a list of keywords",
         "tags": ["Keywords"],
-        "description": "Returns monthly search volume, CPC, and competition for each keyword. Pass a list of keywords, or a brandId to use the brand's saved keywords. Costs 1 credit per keyword, with a minimum of 20 credits per call.",
+        "description": "Returns monthly search volume, CPC, and competition for each keyword. Pass a list of keywords, or a brandId to use the brand's saved keywords. Costs 2 credits per call, for up to 100 keywords.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2788,7 +2800,8 @@
                   },
                   "language": {
                     "type": "string",
-                    "default": "English"
+                    "default": "English",
+                    "description": "Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'."
                   }
                 }
               }
@@ -2985,7 +2998,7 @@
         "operationId": "getKeywordIdeas",
         "summary": "Related keyword ideas for a seed keyword",
         "tags": ["Keywords"],
-        "description": "Returns keywords related to a seed keyword, each with search volume, CPC, competition, and search intent. By default (mode 'suggestions') it returns keywords that contain the seed phrase, the most on-topic set. Use 'related' for semantically related searches, or 'ideas' for a broad category-based set. Costs 3 credits.",
+        "description": "Returns keywords related to a seed keyword, each with search volume, CPC, competition, and search intent. By default (mode 'suggestions') it returns keywords that contain the seed phrase, the most on-topic set. Use 'related' for semantically related searches, or 'ideas' for a broad category-based set. Costs 1 credit.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3012,7 +3025,8 @@
                   },
                   "language": {
                     "type": "string",
-                    "default": "English"
+                    "default": "English",
+                    "description": "Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'."
                   },
                   "limit": {
                     "type": "integer",
@@ -3215,7 +3229,7 @@
         "operationId": "getAiKeywordVolume",
         "summary": "AI search volume for a list of keywords",
         "tags": ["Keywords"],
-        "description": "Returns how often each keyword is searched inside AI assistants, with a monthly trend. Costs 2 credits per keyword.",
+        "description": "Returns how often each keyword is searched inside AI assistants, with a monthly trend. Costs 1 credit per call, for up to 100 keywords.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3240,7 +3254,8 @@
                   },
                   "language": {
                     "type": "string",
-                    "default": "English"
+                    "default": "English",
+                    "description": "Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'."
                   }
                 }
               }
@@ -3427,7 +3442,7 @@
         "operationId": "getVisibility",
         "summary": "Check whether AI models mention a brand for a prompt",
         "tags": ["Visibility"],
-        "description": "Runs a prompt across the selected AI engines (ChatGPT, Claude, Gemini, Perplexity) and reports whether the brand is mentioned, its position, competitors named alongside it, and a coverage / share-of-voice / sentiment rollup. Costs 3 credits per engine (+1 per engine when sentiment is enabled).",
+        "description": "Runs a prompt across the selected AI engines (ChatGPT, Claude, Gemini, Perplexity, Grok) and reports whether the brand is mentioned, its position, competitors named alongside it, and a coverage / share-of-voice / sentiment rollup. Each prompt costs 1 credit per group of up to 3 engines. Web search adds 2 per group. Add 1 each for Sol, Sonnet, Hydrogen and Grok, or 2 each for Opus and Carbon. Only successful engines count. Sentiment is included.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3451,7 +3466,13 @@
                     "uniqueItems": true,
                     "items": {
                       "type": "string",
-                      "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+                      "enum": [
+                        "chatgpt",
+                        "claude",
+                        "gemini",
+                        "perplexity",
+                        "grok"
+                      ]
                     },
                     "default": ["chatgpt"]
                   },
@@ -3472,16 +3493,16 @@
                   "sentiment": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Classify how each engine that mentions the brand portrays it (positive/neutral/negative). Adds 1 credit per engine."
+                    "description": "Classify how each engine that mentions the brand portrays it (positive/neutral/negative). Included at no extra cost."
                   },
                   "brandId": {
                     "type": "string",
-                    "description": "Optional saved brand id. When set, the result is stored as a snapshot for history and timeline queries."
+                    "description": "Optional saved brand ID. Saves answers and citations to prompt history and snapshots to the timeline."
                   },
                   "models": {
                     "type": "object",
                     "additionalProperties": false,
-                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-4o\" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit.",
+                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-6.2-sol\" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit.",
                     "properties": {
                       "chatgpt": {
                         "type": "string"
@@ -3493,6 +3514,9 @@
                         "type": "string"
                       },
                       "perplexity": {
+                        "type": "string"
+                      },
+                      "grok": {
                         "type": "string"
                       }
                     }
@@ -3600,6 +3624,7 @@
                               "mentioned",
                               "position",
                               "competitors_found",
+                              "competitor_candidates_found",
                               "sources"
                             ],
                             "properties": {
@@ -3616,6 +3641,12 @@
                                 "type": ["null", "integer"]
                               },
                               "competitors_found": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "competitor_candidates_found": {
                                 "type": "array",
                                 "items": {
                                   "type": "string"
@@ -3759,7 +3790,7 @@
         "operationId": "runPrompt",
         "summary": "Run a prompt across AI models and get their answers",
         "tags": ["Prompts"],
-        "description": "Sends one prompt to the selected AI engines (ChatGPT, Claude, Gemini, Perplexity) and returns each model's full answer plus the sources it cited. Optionally pick the model per engine with `models`. Costs 3 credits per engine.",
+        "description": "Sends one prompt to the selected AI engines (ChatGPT, Claude, Gemini, Perplexity, Grok) and returns each model's full answer plus the sources it cited. Optionally pick the model per engine with `models`. Each prompt costs 1 credit per group of up to 3 engines. Web search adds 2 per group. Add 1 each for Sol, Sonnet, Hydrogen and Grok, or 2 each for Opus and Carbon. Only successful engines count.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3769,6 +3800,11 @@
                 "additionalProperties": false,
                 "required": ["prompt"],
                 "properties": {
+                  "brandId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Saved brand ID. Include it to store the prompt, answers and citations in this brand’s prompt history."
+                  },
                   "prompt": {
                     "type": "string",
                     "minLength": 1,
@@ -3780,7 +3816,13 @@
                     "uniqueItems": true,
                     "items": {
                       "type": "string",
-                      "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+                      "enum": [
+                        "chatgpt",
+                        "claude",
+                        "gemini",
+                        "grok",
+                        "perplexity"
+                      ]
                     },
                     "default": ["chatgpt"]
                   },
@@ -3791,7 +3833,7 @@
                   "models": {
                     "type": "object",
                     "additionalProperties": false,
-                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-4o\" }. See GET /v1/models for the supported models per engine.",
+                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-6.2-sol\" }. See GET /v1/models for the supported models per engine.",
                     "properties": {
                       "chatgpt": {
                         "type": "string"
@@ -3803,6 +3845,9 @@
                         "type": "string"
                       },
                       "perplexity": {
+                        "type": "string"
+                      },
+                      "grok": {
                         "type": "string"
                       }
                     }
@@ -4001,7 +4046,7 @@
         "operationId": "listModels",
         "summary": "List the AI models available per engine",
         "tags": ["Models"],
-        "description": "Returns the models you can choose per engine on the visibility, prompt, and scan endpoints, plus each engine's default. Pass a chosen model through the `models` field on those endpoints. Free, no credits.",
+        "description": "Returns the models you can choose per engine on the visibility, prompt, and scan endpoints, plus each engine's default and modelSurcharges in credits per prompt. Grok and Perplexity are unavailable in bulk scans. Pass a chosen model through the `models` field on those endpoints. Free, no credits.",
         "security": [
           {
             "accessKey": []
@@ -4028,7 +4073,12 @@
                           "type": "array",
                           "items": {
                             "type": "object",
-                            "required": ["engine", "default", "models"],
+                            "required": [
+                              "engine",
+                              "default",
+                              "models",
+                              "modelSurcharges"
+                            ],
                             "properties": {
                               "engine": {
                                 "type": "string"
@@ -4040,6 +4090,14 @@
                                 "type": "array",
                                 "items": {
                                   "type": "string"
+                                }
+                              },
+                              "modelSurcharges": {
+                                "type": "object",
+                                "description": "Extra credits per prompt by model ID, including the default. Add these to the engine group and web search charges.",
+                                "additionalProperties": {
+                                  "type": "integer",
+                                  "minimum": 0
                                 }
                               }
                             }
@@ -4115,7 +4173,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["chatgpt", "claude", "gemini", "perplexity"]
+              "enum": ["chatgpt", "claude", "gemini", "perplexity", "grok"]
             },
             "in": "query",
             "name": "engine",
@@ -4322,7 +4380,7 @@
         "operationId": "createTracker",
         "summary": "Schedule a recurring visibility scan for a brand",
         "tags": ["Trackers"],
-        "description": "Creates a tracker that re-runs a saved brand's prompts across its AI engines on a schedule, saving a snapshot each time for history and alerts. Managing trackers is free; each scheduled run spends 3 credits per engine per prompt.",
+        "description": "Legacy tracker endpoint. Use /v1/reports for recurring visibility checks. Configuration is free. Runs use per-prompt visibility pricing.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4388,7 +4446,7 @@
                   "captureSentiment": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Classify sentiment on each run. Adds 1 credit per engine per prompt."
+                    "description": "Include sentiment. Sentiment is included in visibility pricing."
                   }
                 }
               }
@@ -4594,13 +4652,14 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       },
       "get": {
         "operationId": "listTrackers",
         "summary": "List scheduled trackers",
         "tags": ["Trackers"],
-        "description": "Returns all trackers for the organization. Free.",
+        "description": "Legacy tracker endpoint. Use /v1/reports for recurring visibility checks. Configuration is free. Runs use per-prompt visibility pricing.",
         "security": [
           {
             "accessKey": []
@@ -4767,7 +4826,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/v1/trackers/{id}": {
@@ -4963,7 +5023,9 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true,
+        "description": "Legacy tracker endpoint. Use /v1/reports for recurring visibility checks. Configuration is free. Runs use per-prompt visibility pricing."
       },
       "patch": {
         "operationId": "updateTracker",
@@ -5025,7 +5087,8 @@
                     }
                   },
                   "captureSentiment": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Include sentiment. Sentiment is included in visibility pricing."
                   }
                 }
               }
@@ -5241,7 +5304,9 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true,
+        "description": "Legacy tracker endpoint. Use /v1/reports for recurring visibility checks. Configuration is free. Runs use per-prompt visibility pricing."
       },
       "delete": {
         "operationId": "deleteTracker",
@@ -5355,7 +5420,9 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true,
+        "description": "Legacy tracker endpoint. Use /v1/reports for recurring visibility checks. Configuration is free. Runs use per-prompt visibility pricing."
       }
     },
     "/v1/trackers/{id}/run": {
@@ -5363,7 +5430,7 @@
         "operationId": "runTracker",
         "summary": "Run a tracker now",
         "tags": ["Trackers"],
-        "description": "Enqueues an immediate scan for the tracker (in addition to its schedule). The scan spends credits when it runs. Returns queued=false if the job queue is not configured.",
+        "description": "Legacy tracker endpoint. Use /v1/reports for recurring visibility checks. Configuration is free. Runs use per-prompt visibility pricing.",
         "parameters": [
           {
             "schema": {
@@ -5472,7 +5539,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/v1/scans/": {
@@ -5480,7 +5548,7 @@
         "operationId": "createScan",
         "summary": "Start a bulk AI visibility scan",
         "tags": ["Scans"],
-        "description": "Runs a grid of prompts × engines as a background job. Returns a scan id immediately (status 'pending'); poll GET /v1/scans/:id until 'completed'. Costs 5 credits per check (prompts × engines), +1 per check with sentiment. Charged upfront.",
+        "description": "Runs a grid of prompts × engines as a background job. Returns a scan id immediately (status 'pending'); poll GET /v1/scans/:id until 'completed'. Charged upfront per prompt for up to 3 engines. The base price is 1 credit, plus 2 for web search. Add 1 each for Sol, Sonnet and Hydrogen, or 2 each for Opus and Carbon. Sentiment is included.",
         "requestBody": {
           "required": true,
           "content": {
@@ -5515,7 +5583,7 @@
                       "enum": ["chatgpt", "claude", "gemini"]
                     },
                     "default": ["chatgpt"],
-                    "description": "Async-capable engines only (chatgpt, claude, gemini). Perplexity has no async mode — use /v1/visibility for it."
+                    "description": "Async-capable engines only (chatgpt, claude, gemini). Use /v1/visibility for Perplexity or Grok."
                   },
                   "competitors": {
                     "type": "array",
@@ -5541,7 +5609,7 @@
                   "models": {
                     "type": "object",
                     "additionalProperties": false,
-                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-4o\" }. See GET /v1/models for supported models. Defaults are used for engines you omit.",
+                    "description": "Optional per-engine model override, e.g. { \"chatgpt\": \"gpt-6.2-sol\" }. See GET /v1/models for supported models. Defaults are used for engines you omit.",
                     "properties": {
                       "chatgpt": {
                         "type": "string"
@@ -6256,9 +6324,9 @@
     "/v1/alerts/": {
       "get": {
         "operationId": "getAlerts",
-        "summary": "Visibility change alerts from your trackers",
+        "summary": "Recorded visibility changes",
         "tags": ["Alerts"],
-        "description": "Returns the change events your trackers detected between scheduled runs — when your brand is dropped from or added to a prompt, its position moves, a competitor newly appears, or sentiment shifts. Poll this to react to visibility changes. Free.",
+        "description": "Returns recorded changes between runs — when your brand is dropped from or added to a prompt, its position moves, a competitor newly appears, or sentiment shifts. Free.",
         "parameters": [
           {
             "schema": {
@@ -6476,7 +6544,7 @@
         "operationId": "getRecommendations",
         "summary": "Actionable recommendations to improve AI visibility",
         "tags": ["Recommendations"],
-        "description": "Analyzes a saved brand's stored visibility snapshots and returns prioritized, actionable recommendations — the prompts you're missing where competitors appear, negative-sentiment topics, weak engines, and your biggest competitive threat. Free (reads data you already collected). Run visibility checks or a tracker first to build up snapshots.",
+        "description": "Analyzes a saved brand's stored visibility snapshots and returns prioritized, actionable recommendations — the prompts you're missing where competitors appear, negative-sentiment topics, weak engines, and your biggest competitive threat. Free (reads data you already collected). Run visibility checks first to build up snapshots.",
         "requestBody": {
           "required": true,
           "content": {
@@ -6666,7 +6734,7 @@
         "operationId": "listNotifications",
         "summary": "List notification subscriptions",
         "tags": ["Notifications"],
-        "description": "Lists the email and webhook notifications that deliver tracker alerts (visibility changes). Free.",
+        "description": "Lists the email and webhook notifications configured for visibility alerts. Free.",
         "security": [
           {
             "accessKey": []
@@ -6814,7 +6882,7 @@
         "operationId": "createNotification",
         "summary": "Create a notification subscription",
         "tags": ["Notifications"],
-        "description": "Create an email or webhook notification for tracker alerts. Email notifications take one or more recipients; webhook notifications get a signing secret. Free.",
+        "description": "Create an email or webhook notification for visibility alerts. Scheduled reports do not trigger notifications. Email notifications take one or more recipients; webhook notifications get a signing secret. Free.",
         "requestBody": {
           "required": true,
           "content": {
@@ -7842,7 +7910,7 @@
         "operationId": "getBacklinks",
         "summary": "Backlink profile summary for a domain",
         "tags": ["Backlinks"],
-        "description": "Returns a domain's backlink profile: total backlinks, referring domains, domain rank (authority), spam score, broken links, and a breakdown by link type and country. Costs 8 credits.",
+        "description": "Returns a domain's backlink profile: total backlinks, referring domains, domain rank (authority), spam score, broken links, and a breakdown by link type and country. Costs 1 credit.",
         "requestBody": {
           "required": true,
           "content": {
@@ -8039,7 +8107,7 @@
         "operationId": "getDomainOverview",
         "summary": "Organic search overview for a domain",
         "tags": ["Domain Overview"],
-        "description": "Returns a domain's organic search footprint: how many keywords it ranks for, estimated monthly organic traffic, position distribution (top 3/10/20/100), and how its rankings are moving. Pass a domain, or a brandId to use the brand's domain. Costs 5 credits.",
+        "description": "Returns a domain's organic search footprint: how many keywords it ranks for, estimated monthly organic traffic, position distribution (top 3/10/20/100), and how its rankings are moving. Pass a domain, or a brandId to use the brand's domain. Costs 1 credit.",
         "requestBody": {
           "required": true,
           "content": {
@@ -8062,7 +8130,8 @@
                   },
                   "language": {
                     "type": "string",
-                    "default": "English"
+                    "default": "English",
+                    "description": "Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'."
                   }
                 }
               }
@@ -8276,7 +8345,7 @@
         "operationId": "getRankedKeywords",
         "summary": "Keywords a domain ranks for in Google",
         "tags": ["Ranked Keywords"],
-        "description": "Returns the keywords a domain currently ranks for in Google organic search, each with its position, search volume, CPC, difficulty, estimated traffic value, and the ranking URL. Pass a domain, or a brandId to use the brand's domain. Results are ordered by estimated traffic value. Costs 10 credits.",
+        "description": "Returns the keywords a domain currently ranks for in Google organic search, each with its position, search volume, CPC, difficulty, estimated traffic value, and the ranking URL. Pass a domain, or a brandId to use the brand's domain. Results are ordered by estimated traffic value. Costs 1 credit.",
         "requestBody": {
           "required": true,
           "content": {
@@ -8299,7 +8368,8 @@
                   },
                   "language": {
                     "type": "string",
-                    "default": "English"
+                    "default": "English",
+                    "description": "Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'."
                   },
                   "limit": {
                     "type": "integer",
@@ -8509,7 +8579,7 @@
         "operationId": "getAudit",
         "summary": "On-page SEO audit for a URL",
         "tags": ["Audit"],
-        "description": "Runs an instant on-page SEO audit of a single URL and returns its on-page score, the specific issues found (missing title, no H1, broken links, render-blocking resources, and more), meta summary, and load timing. Costs 2 credits.",
+        "description": "Runs an instant on-page SEO audit of a single URL and returns its on-page score, the specific issues found (missing title, no H1, broken links, render-blocking resources, and more), meta summary, and load timing. Costs 1 credit.",
         "requestBody": {
           "required": true,
           "content": {
@@ -8685,7 +8755,7 @@
         "operationId": "getMentions",
         "summary": "Real AI answers that mention a brand",
         "tags": ["Mentions"],
-        "description": "Finds the actual AI answers (Google AI Overviews or ChatGPT) where a brand is mentioned, including the user question that triggered them, the answer text, cited sources, and other brands named. Costs 35 credits.",
+        "description": "Finds the actual AI answers (Google AI Overviews or ChatGPT) where a brand is mentioned, including the user question that triggered them, the answer text, cited sources, and other brands named. Costs 2 credits.",
         "requestBody": {
           "required": true,
           "content": {
@@ -8707,15 +8777,15 @@
                     "type": "string",
                     "enum": ["google", "chat_gpt"],
                     "default": "google",
-                    "description": "Which AI surface to search. `google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only)."
+                    "description": "`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English."
                   },
                   "location": {
                     "type": "string",
-                    "default": "United States"
+                    "description": "Country name. If only language is given, the first supported country is used."
                   },
                   "language": {
                     "type": "string",
-                    "default": "English"
+                    "description": "Search language. Defaults to the first supported language for the country. Answers may be in another language."
                   },
                   "scope": {
                     "type": "array",
@@ -8737,7 +8807,7 @@
                   "limit": {
                     "type": "integer",
                     "minimum": 1,
-                    "maximum": 100,
+                    "maximum": 50,
                     "default": 20
                   }
                 }
@@ -8970,7 +9040,7 @@
         "operationId": "getMentionsHistory",
         "summary": "Month-by-month AI mention history for a brand",
         "tags": ["Mentions"],
-        "description": "Returns roughly the last 13 months of how often a brand is mentioned in AI answers, with the AI search volume behind those mentions. Use it to chart whether your AI visibility is trending up or down. Costs 35 credits.",
+        "description": "Returns roughly the last 13 months of how often a brand is mentioned in AI answers, with the AI search volume behind those mentions. Use it to chart whether your AI visibility is trending up or down. Costs 2 credits.",
         "requestBody": {
           "required": true,
           "content": {
@@ -8991,15 +9061,16 @@
                   "platform": {
                     "type": "string",
                     "enum": ["google", "chat_gpt"],
-                    "default": "google"
+                    "default": "google",
+                    "description": "`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English."
                   },
                   "location": {
                     "type": "string",
-                    "default": "United States"
+                    "description": "Country name. If only language is given, the first supported country is used."
                   },
                   "language": {
                     "type": "string",
-                    "default": "English"
+                    "description": "Search language. Defaults to the first supported language for the country. Answers may be in another language."
                   },
                   "scope": {
                     "type": "array",
@@ -9187,7 +9258,7 @@
         "operationId": "getCitations",
         "summary": "Pages and domains AI models cite about a brand",
         "tags": ["Citations"],
-        "description": "Returns the pages (or domains) most frequently cited as sources by AI answers that mention a brand, with each source's mention count. `total_mentions` is the brand's whole citation corpus; `share` is each source's slice of that corpus (small when the corpus is large), while `share_of_returned` is its slice of just the sources returned here. Reveals which content is shaping what AI says about you. Costs 35 credits.",
+        "description": "Returns the pages (or domains) most frequently cited as sources by AI answers that mention a brand, with each source's mention count. `total_mentions` is the brand's whole citation corpus; `share` is each source's slice of that corpus (small when the corpus is large), while `share_of_returned` is its slice of just the sources returned here. Reveals which content is shaping what AI says about you. Costs 2 credits.",
         "requestBody": {
           "required": true,
           "content": {
@@ -9215,15 +9286,15 @@
                     "type": "string",
                     "enum": ["google", "chat_gpt"],
                     "default": "google",
-                    "description": "`google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only)."
+                    "description": "`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English."
                   },
                   "location": {
                     "type": "string",
-                    "default": "United States"
+                    "description": "Country name. If only language is given, the first supported country is used."
                   },
                   "language": {
                     "type": "string",
-                    "default": "English"
+                    "description": "Search language. Defaults to the first supported language for the country. Answers may be in another language."
                   },
                   "scope": {
                     "type": "array",
@@ -9428,7 +9499,7 @@
         "operationId": "getCompetitors",
         "summary": "SERP competitors for a set of keywords",
         "tags": ["Competitors"],
-        "description": "Returns the domains competing for the given keywords in Google search, ranked by visibility, with average position and estimated traffic value. Costs 5 credits.",
+        "description": "Returns the domains competing for the given keywords in Google search, ranked by visibility, with average position and estimated traffic value. Costs 1 credit.",
         "requestBody": {
           "required": true,
           "content": {
@@ -9453,7 +9524,8 @@
                   },
                   "language": {
                     "type": "string",
-                    "default": "English"
+                    "default": "English",
+                    "description": "Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'."
                   },
                   "limit": {
                     "type": "integer",

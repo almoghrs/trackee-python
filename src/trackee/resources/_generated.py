@@ -580,6 +580,7 @@ class SyncPromptsResource(_SyncResource):
         self,
         prompt: str,
         *,
+        brand_id: str | None = None,
         engines: Sequence[_models.RunPromptEngines | str] | None = None,
         web_search: bool | None = None,
         models: _models.RunPromptModels | Mapping[str, Any] | None = None,
@@ -589,7 +590,7 @@ class SyncPromptsResource(_SyncResource):
         path = '/v1/prompts/run'
         query = None
         body = _models.RunPromptBody.model_validate(
-            _provided({'prompt': prompt, 'engines': (UNSET if engines is None else engines), 'web_search': (UNSET if web_search is None else web_search), 'models': (UNSET if models is None else models)})
+            _provided({'brandId': (UNSET if brand_id is None else brand_id), 'prompt': prompt, 'engines': (UNSET if engines is None else engines), 'web_search': (UNSET if web_search is None else web_search), 'models': (UNSET if models is None else models)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(
             'POST',
@@ -888,7 +889,7 @@ class SyncAlertsResource(_SyncResource):
         offset: int | None = None,
         _request_options: RequestOptions | None = None,
     ) -> _models.GetAlertsResponse:
-        """Visibility change alerts from your trackers"""
+        """Recorded visibility changes"""
         path = '/v1/alerts/'
         query = _models.GetAlertsQuery.model_validate(
             _provided({'brand_id': (UNSET if brand_id is None else brand_id), 'type': (UNSET if type is None else type), 'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to), 'limit': (UNSET if limit is None else limit), 'offset': (UNSET if offset is None else offset)})
@@ -1955,6 +1956,7 @@ class AsyncPromptsResource(_AsyncResource):
         self,
         prompt: str,
         *,
+        brand_id: str | None = None,
         engines: Sequence[_models.RunPromptEngines | str] | None = None,
         web_search: bool | None = None,
         models: _models.RunPromptModels | Mapping[str, Any] | None = None,
@@ -1964,7 +1966,7 @@ class AsyncPromptsResource(_AsyncResource):
         path = '/v1/prompts/run'
         query = None
         body = _models.RunPromptBody.model_validate(
-            _provided({'prompt': prompt, 'engines': (UNSET if engines is None else engines), 'web_search': (UNSET if web_search is None else web_search), 'models': (UNSET if models is None else models)})
+            _provided({'brandId': (UNSET if brand_id is None else brand_id), 'prompt': prompt, 'engines': (UNSET if engines is None else engines), 'web_search': (UNSET if web_search is None else web_search), 'models': (UNSET if models is None else models)})
         ).model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             'POST',
@@ -2263,7 +2265,7 @@ class AsyncAlertsResource(_AsyncResource):
         offset: int | None = None,
         _request_options: RequestOptions | None = None,
     ) -> _models.GetAlertsResponse:
-        """Visibility change alerts from your trackers"""
+        """Recorded visibility changes"""
         path = '/v1/alerts/'
         query = _models.GetAlertsQuery.model_validate(
             _provided({'brand_id': (UNSET if brand_id is None else brand_id), 'type': (UNSET if type is None else type), 'from': (UNSET if from_ is None else from_), 'to': (UNSET if to is None else to), 'limit': (UNSET if limit is None else limit), 'offset': (UNSET if offset is None else offset)})
