@@ -256,7 +256,13 @@ async def test_nullable_fields_and_model_overrides(asynchronous: bool) -> None:
         (client.notifications.update, {"id": "id", "enabled": False}),
         (
             client.visibility.get,
-            {"brand": "Acme", "prompt": "Best tools?", "models": {"chatgpt": "test-model"}},
+            {
+                "brand": "Acme",
+                "prompt": "Best tools?",
+                "engines": ["grok"],
+                "models": {"grok": "grok-4.7"},
+                "web_search": True,
+            },
         ),
         (
             client.trackers.create,
@@ -276,7 +282,9 @@ async def test_nullable_fields_and_model_overrides(asynchronous: bool) -> None:
     assert json.loads(requests[2].content) == {
         "brand": "Acme",
         "prompt": "Best tools?",
-        "models": {"chatgpt": "test-model"},
+        "engines": ["grok"],
+        "models": {"grok": "grok-4.7"},
+        "web_search": True,
     }
     assert json.loads(requests[3].content) == {
         "brandId": "id",
@@ -348,3 +356,53 @@ async def test_owned_clients_close():
     async with AsyncTrackee(api_key="test") as client:
         raw = client.raw_client
     assert raw.is_closed
+
+
+def test_model_surcharges_by_model_id() -> None:
+    engine = {
+        "engine": "claude",
+        "default": "claude-sonnet-5-5",
+        "models": ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"],
+        "modelSurcharges": {"claude-haiku-5-5": 0, "claude-sonnet-5-5": 1, "claude-opus-5-5": 2},
+    }
+    with sync_client(
+        lambda req: json_response(req, {"success": True, "data": {"engines": [engine]}})
+    ) as client:
+        claude = client.models.list().data.engines[0]
+        assert claude.model_surcharges[claude.default] == 1
+        assert claude.model_surcharges["claude-haiku-5-5"] == 0
+        assert claude.model_surcharges["claude-opus-5-5"] == 2
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("brand_id", [None, "brand-123"])
+async def test_prompt_history_brand_id(asynchronous: bool, brand_id: str | None) -> None:
+    prompt = "Best CRM?"
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return json_response(
+            request,
+            {
+                "success": True,
+                "credits": {"charged": 1, "remaining": 9},
+                "data": {"prompt": prompt, "results": []},
+            },
+        )
+
+    kwargs = {"brand_id": brand_id} if brand_id else {}
+    transport = httpx.MockTransport(handler)
+    if asynchronous:
+        async with httpx.AsyncClient(transport=transport) as raw:
+            async with AsyncTrackee(api_key="test", http_client=raw) as client:
+                await client.prompts.run(prompt, **kwargs)
+    else:
+        with httpx.Client(transport=transport) as raw:
+            with Trackee(api_key="test", http_client=raw) as client:
+                client.prompts.run(prompt, **kwargs)
+
+    expected = {"prompt": prompt}
+    if brand_id:
+        expected["brandId"] = brand_id
+    assert json.loads(requests[0].content) == expected

@@ -123,6 +123,7 @@ class CreateBrandEngines(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class CreateBrandBody(BaseModel):
@@ -219,6 +220,7 @@ class UpdateBrandEngines(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class UpdateBrandBody(BaseModel):
@@ -408,6 +410,7 @@ class GetBrandTimelineEngine(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class GetBrandTimelineQuery(BaseModel):
@@ -458,6 +461,7 @@ class GetBrandOverviewEngine(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class GetBrandOverviewQuery(BaseModel):
@@ -560,7 +564,7 @@ class GetKeywordsBody(BaseModel):
     keywords: Optional[Annotated[list[str], Field(min_length=1, max_length=100)]] = None
     brand_id: Optional[str] = Field(default=None, alias="brandId", description="Pull the keyword list from a saved brand instead of sending it inline. When set and keywords are omitted, the brand's saved keywords are used.")
     location: Optional[str] = "United States"
-    language: Optional[str] = "English"
+    language: Optional[str] = Field(default="English", description="Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'.")
 
 
 class GetKeywordsSuccess(Enum):
@@ -607,7 +611,7 @@ class GetKeywordIdeasBody(BaseModel):
     keyword: Annotated[str, Field(min_length=1, max_length=200)]
     mode: Optional[GetKeywordIdeasMode] = Field(default=None, description="How to expand the seed. 'suggestions' (default) returns keywords that contain the seed phrase, the most on-topic. 'related' returns semantically related searches. 'ideas' returns a broad category-based set.")
     location: Optional[str] = "United States"
-    language: Optional[str] = "English"
+    language: Optional[str] = Field(default="English", description="Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'.")
     limit: Optional[Annotated[int, Field(ge=1, le=100)]] = 20
 
 
@@ -656,7 +660,7 @@ class GetAiKeywordVolumeBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     keywords: Annotated[list[str], Field(min_length=1, max_length=100)]
     location: Optional[str] = "United States"
-    language: Optional[str] = "English"
+    language: Optional[str] = Field(default="English", description="Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'.")
 
 
 class GetAiKeywordVolumeSuccess(Enum):
@@ -699,16 +703,18 @@ class GetVisibilityEngines(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class GetVisibilityModels(BaseModel):
-    """Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit."""
+    """Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit."""
 
     model_config = ConfigDict(extra="forbid")
     chatgpt: Optional[str] = None
     claude: Optional[str] = None
     gemini: Optional[str] = None
     perplexity: Optional[str] = None
+    grok: Optional[str] = None
 
 
 class GetVisibilityBody(BaseModel):
@@ -718,9 +724,9 @@ class GetVisibilityBody(BaseModel):
     engines: Optional[Annotated[list[GetVisibilityEngines], Field(min_length=1)]] = Field(default=['chatgpt'], validate_default=True)
     web_search: Optional[bool] = False
     competitors: Optional[Annotated[list[str], Field(max_length=10)]] = Field(default=None, description="Competitor names to detect alongside your brand. Enables `competitors_found` per engine and the `share_of_voice` rollup.")
-    sentiment: Optional[bool] = Field(default=False, description="Classify how each engine that mentions the brand portrays it (positive/neutral/negative). Adds 1 credit per engine.")
-    brand_id: Optional[str] = Field(default=None, alias="brandId", description="Optional saved brand id. When set, the result is stored as a snapshot for history and timeline queries.")
-    models: Optional[GetVisibilityModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit.')
+    sentiment: Optional[bool] = Field(default=False, description="Classify how each engine that mentions the brand portrays it (positive/neutral/negative). Included at no extra cost.")
+    brand_id: Optional[str] = Field(default=None, alias="brandId", description="Optional saved brand ID. Saves answers and citations to prompt history and snapshots to the timeline.")
+    models: Optional[GetVisibilityModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit.')
 
 
 class GetVisibilitySuccess(Enum):
@@ -752,6 +758,7 @@ class GetVisibilityDataResults(BaseModel):
     mentioned: bool
     position: Optional[int] = None
     competitors_found: list[str]
+    competitor_candidates_found: list[str]
     sentiment: Optional[str] = None
     sources: list[str]
     answer: Optional[str] = None
@@ -778,25 +785,28 @@ class RunPromptEngines(str, Enum):
     CHATGPT = "chatgpt"
     CLAUDE = "claude"
     GEMINI = "gemini"
+    GROK = "grok"
     PERPLEXITY = "perplexity"
 
 
 class RunPromptModels(BaseModel):
-    """Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for the supported models per engine."""
+    """Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for the supported models per engine."""
 
     model_config = ConfigDict(extra="forbid")
     chatgpt: Optional[str] = None
     claude: Optional[str] = None
     gemini: Optional[str] = None
     perplexity: Optional[str] = None
+    grok: Optional[str] = None
 
 
 class RunPromptBody(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    brand_id: Optional[Annotated[str, Field(min_length=1)]] = Field(default=None, alias="brandId", description="Saved brand ID. Include it to store the prompt, answers and citations in this brand’s prompt history.")
     prompt: Annotated[str, Field(min_length=1, max_length=2000)]
     engines: Optional[Annotated[list[RunPromptEngines], Field(min_length=1)]] = Field(default=['chatgpt'], validate_default=True)
     web_search: Optional[bool] = False
-    models: Optional[RunPromptModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for the supported models per engine.')
+    models: Optional[RunPromptModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for the supported models per engine.')
 
 
 class RunPromptSuccess(Enum):
@@ -837,6 +847,7 @@ class ListModelsDataEngines(BaseModel):
     engine: str
     default: str
     models: list[str]
+    model_surcharges: dict[str, int] = Field(..., alias="modelSurcharges", description="Extra credits per prompt by model ID, including the default. Add these to the engine group and web search charges.")
 
 
 class ListModelsData(BaseModel):
@@ -855,6 +866,7 @@ class QuerySnapshotsEngine(str, Enum):
     CLAUDE = "claude"
     GEMINI = "gemini"
     PERPLEXITY = "perplexity"
+    GROK = "grok"
 
 
 class QuerySnapshotsQuery(BaseModel):
@@ -970,7 +982,7 @@ class CreateTrackerBody(BaseModel):
     prompts: Optional[list[str]] = Field(default=None, description="Override the brand's prompts for this tracker (empty = use the brand's).")
     engines: Optional[list[CreateTrackerEngines]] = Field(default=None, description="Override the brand's engines for this tracker (empty = use the brand's).")
     models: Optional[CreateTrackerModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
-    capture_sentiment: Optional[bool] = Field(default=False, alias="captureSentiment", description="Classify sentiment on each run. Adds 1 credit per engine per prompt.")
+    capture_sentiment: Optional[bool] = Field(default=False, alias="captureSentiment", description="Include sentiment. Sentiment is included in visibility pricing.")
 
 
 class CreateTrackerSuccess(Enum):
@@ -1100,7 +1112,7 @@ class UpdateTrackerBody(BaseModel):
     prompts: Optional[list[str]] = None
     engines: Optional[list[UpdateTrackerEngines]] = None
     models: Optional[UpdateTrackerModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
-    capture_sentiment: Optional[bool] = Field(default=None, alias="captureSentiment")
+    capture_sentiment: Optional[bool] = Field(default=None, alias="captureSentiment", description="Include sentiment. Sentiment is included in visibility pricing.")
 
 
 class UpdateTrackerPath(BaseModel):
@@ -1236,7 +1248,7 @@ class CreateScanEngines(str, Enum):
 
 
 class CreateScanModels(BaseModel):
-    """Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit."""
+    """Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for supported models. Defaults are used for engines you omit."""
 
     model_config = ConfigDict(extra="forbid")
     chatgpt: Optional[str] = None
@@ -1249,12 +1261,12 @@ class CreateScanBody(BaseModel):
     brand: Annotated[str, Field(min_length=1)]
     domain: Optional[str] = None
     prompts: Annotated[list[str], Field(min_length=1, max_length=25)]
-    engines: Optional[Annotated[list[CreateScanEngines], Field(min_length=1)]] = Field(default=['chatgpt'], description="Async-capable engines only (chatgpt, claude, gemini). Perplexity has no async mode — use /v1/visibility for it.", validate_default=True)
+    engines: Optional[Annotated[list[CreateScanEngines], Field(min_length=1)]] = Field(default=['chatgpt'], description="Async-capable engines only (chatgpt, claude, gemini). Use /v1/visibility for Perplexity or Grok.", validate_default=True)
     competitors: Optional[Annotated[list[str], Field(max_length=10)]] = None
     sentiment: Optional[bool] = False
     web_search: Optional[bool] = False
     brand_id: Optional[str] = Field(default=None, alias="brandId", description="Optional saved brand id. Completed checks are stored as snapshots for history and timeline.")
-    models: Optional[CreateScanModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
+    models: Optional[CreateScanModels] = Field(default=None, description='Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for supported models. Defaults are used for engines you omit.')
 
 
 class CreateScanSuccess(Enum):
@@ -1790,7 +1802,7 @@ class GetDomainOverviewBody(BaseModel):
     domain: Optional[Annotated[str, Field(min_length=1)]] = None
     brand_id: Optional[str] = Field(default=None, alias="brandId", description="Use a saved brand's domain instead of passing one. When set and domain is omitted, the brand's domain is used.")
     location: Optional[str] = "United States"
-    language: Optional[str] = "English"
+    language: Optional[str] = Field(default="English", description="Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'.")
 
 
 class GetDomainOverviewSuccess(Enum):
@@ -1839,7 +1851,7 @@ class GetRankedKeywordsBody(BaseModel):
     domain: Optional[Annotated[str, Field(min_length=1)]] = None
     brand_id: Optional[str] = Field(default=None, alias="brandId", description="Use a saved brand's domain instead of passing one. When set and domain is omitted, the brand's domain is used.")
     location: Optional[str] = "United States"
-    language: Optional[str] = "English"
+    language: Optional[str] = Field(default="English", description="Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'.")
     limit: Optional[Annotated[int, Field(ge=1, le=100)]] = 50
 
 
@@ -1909,7 +1921,7 @@ class GetAuditResponse(BaseModel):
 
 
 class GetMentionsPlatform(str, Enum):
-    """Which AI surface to search. `google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only)."""
+    """`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English."""
 
     GOOGLE = "google"
     CHAT_GPT = "chat_gpt"
@@ -1927,11 +1939,11 @@ class GetMentionsBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     brand: Annotated[str, Field(min_length=1)]
     domain: Optional[str] = Field(default=None, description="The brand's domain (e.g. 'polar.sh'). Strongly recommended — scopes results to answers that actually cite your site, which disambiguates common-word brand names. Without it, matching falls back to the brand name in the answer text.")
-    platform: Optional[GetMentionsPlatform] = Field(default=None, description="Which AI surface to search. `google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only).")
-    location: Optional[str] = "United States"
-    language: Optional[str] = "English"
+    platform: Optional[GetMentionsPlatform] = Field(default=None, description="`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English.")
+    location: Optional[str] = Field(default=None, description="Country name. If only language is given, the first supported country is used.")
+    language: Optional[str] = Field(default=None, description="Search language. Defaults to the first supported language for the country. Answers may be in another language.")
     scope: Optional[Annotated[list[GetMentionsScope], Field(min_length=1)]] = Field(default=['answer'], description="Where in the AI response to look for the brand.", validate_default=True)
-    limit: Optional[Annotated[int, Field(ge=1, le=100)]] = 20
+    limit: Optional[Annotated[int, Field(ge=1, le=50)]] = 20
 
 
 class GetMentionsSuccess(Enum):
@@ -1986,6 +1998,8 @@ class GetMentionsResponse(BaseModel):
 
 
 class GetMentionsHistoryPlatform(str, Enum):
+    """`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English."""
+
     GOOGLE = "google"
     CHAT_GPT = "chat_gpt"
 
@@ -2002,9 +2016,9 @@ class GetMentionsHistoryBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     brand: Annotated[str, Field(min_length=1)]
     domain: Optional[str] = Field(default=None, description="The brand's domain (e.g. 'polar.sh'). Strongly recommended — scopes results to answers that actually cite your site, which disambiguates common-word brand names. Without it, matching falls back to the brand name in the answer text.")
-    platform: Optional[GetMentionsHistoryPlatform] = None
-    location: Optional[str] = "United States"
-    language: Optional[str] = "English"
+    platform: Optional[GetMentionsHistoryPlatform] = Field(default=None, description="`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English.")
+    location: Optional[str] = Field(default=None, description="Country name. If only language is given, the first supported country is used.")
+    language: Optional[str] = Field(default=None, description="Search language. Defaults to the first supported language for the country. Answers may be in another language.")
     scope: Optional[Annotated[list[GetMentionsHistoryScope], Field(min_length=1)]] = Field(default=['answer'], validate_default=True)
 
 
@@ -2046,7 +2060,7 @@ class GetCitationsGroupBy(str, Enum):
 
 
 class GetCitationsPlatform(str, Enum):
-    """`google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only)."""
+    """`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English."""
 
     GOOGLE = "google"
     CHAT_GPT = "chat_gpt"
@@ -2065,9 +2079,9 @@ class GetCitationsBody(BaseModel):
     brand: Annotated[str, Field(min_length=1)]
     domain: Optional[str] = Field(default=None, description="The brand's domain (e.g. 'polar.sh'). Strongly recommended — scopes to answers that cite your site, disambiguating common-word brand names.")
     group_by: Optional[GetCitationsGroupBy] = Field(default=None, description="Return the most-cited individual `pages` or aggregate them by `domains`.")
-    platform: Optional[GetCitationsPlatform] = Field(default=None, description="`google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only).")
-    location: Optional[str] = "United States"
-    language: Optional[str] = "English"
+    platform: Optional[GetCitationsPlatform] = Field(default=None, description="`google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English.")
+    location: Optional[str] = Field(default=None, description="Country name. If only language is given, the first supported country is used.")
+    language: Optional[str] = Field(default=None, description="Search language. Defaults to the first supported language for the country. Answers may be in another language.")
     scope: Optional[Annotated[list[GetCitationsScope], Field(min_length=1)]] = Field(default=['answer'], validate_default=True)
     limit: Optional[Annotated[int, Field(ge=1, le=10)]] = 10
 
@@ -2108,7 +2122,7 @@ class GetCompetitorsBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     keywords: Annotated[list[str], Field(min_length=1, max_length=20)]
     location: Optional[str] = "United States"
-    language: Optional[str] = "English"
+    language: Optional[str] = Field(default="English", description="Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'.")
     limit: Optional[Annotated[int, Field(ge=1, le=50)]] = 10
 
 

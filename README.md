@@ -39,6 +39,22 @@ async def main():
 asyncio.run(main())
 ```
 
+## Visibility credits
+
+Call `client.models.list()` for free to see each engine's default, supported models and `model_surcharges` by model ID. Include the default model's surcharge when you omit an override.
+
+Count each prompt separately for visibility checks, raw prompt runs and reports.
+
+- Start with 1 credit per group of up to 3 engines.
+- Add 1 for each Sol, Sonnet, Hydrogen or Grok model, or 2 for each Opus or Carbon. Luna, Haiku, Flash, Flash-Lite and Sonar models have no surcharge.
+- Add 2 per group of up to 3 engines using web search. Sentiment is included.
+
+For live checks with default models, ChatGPT, Claude, Gemini and Perplexity cost 3 credits per prompt. Adding Grok brings that to 4 (2 groups + Sonnet + Grok), or 8 with search on all five. A single Opus check costs 3 before search.
+
+Budget for all selected engines. Only successful engines count toward the final live or report charge. Bulk scans charge up front and support ChatGPT, Claude and Gemini only. Two prompts across those three defaults cost 4 credits, or 8 with search.
+
+For recurring checks, use the reports API at `/v1/reports` and check `estimatedCredits` before running. Reports support ChatGPT, Claude, Gemini and Perplexity. Perplexity requires web search in reports. The SDK's legacy `trackers` methods target retired endpoints.
+
 ## Resources
 
 All 50 operations in the checked-in Trackee contract are available. Resource names match the Node SDK using Python snake_case:
@@ -58,7 +74,9 @@ All 50 operations in the checked-in Trackee contract are available. Resource nam
 ```python
 with Trackee() as client:
     result = client.rank.get(keyword="analytics", domain="example.com")
-    tracker = client.trackers.create(brand_id="brand-id", interval_minutes=1440)
+    models = client.models.list()
+    for engine in models.data.engines:
+        print(engine.engine, engine.default, engine.model_surcharges[engine.default])
 ```
 
 Arguments use snake_case and serialize to the API's field names. Responses are validated Pydantic v2 models. Generated request, response, and enum types are available from `trackee.types`.
