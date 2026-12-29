@@ -372,3 +372,37 @@ def test_model_surcharges_by_model_id() -> None:
         assert claude.model_surcharges[claude.default] == 1
         assert claude.model_surcharges["claude-haiku-5-5"] == 0
         assert claude.model_surcharges["claude-opus-5-5"] == 2
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("brand_id", [None, "brand-123"])
+async def test_prompt_history_brand_id(asynchronous: bool, brand_id: str | None) -> None:
+    prompt = "Best CRM?"
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return json_response(
+            request,
+            {
+                "success": True,
+                "credits": {"charged": 1, "remaining": 9},
+                "data": {"prompt": prompt, "results": []},
+            },
+        )
+
+    kwargs = {"brand_id": brand_id} if brand_id else {}
+    transport = httpx.MockTransport(handler)
+    if asynchronous:
+        async with httpx.AsyncClient(transport=transport) as raw:
+            async with AsyncTrackee(api_key="test", http_client=raw) as client:
+                await client.prompts.run(prompt, **kwargs)
+    else:
+        with httpx.Client(transport=transport) as raw:
+            with Trackee(api_key="test", http_client=raw) as client:
+                client.prompts.run(prompt, **kwargs)
+
+    expected = {"prompt": prompt}
+    if brand_id:
+        expected["brandId"] = brand_id
+    assert json.loads(requests[0].content) == expected
