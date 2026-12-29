@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from importlib.metadata import version
 from typing import Any
 
 import httpx
@@ -67,7 +68,7 @@ def test_reads_api_key_from_environment_and_returns_model(
     assert isinstance(response, HealthCheckResponse)
     assert response.ok.value is True
     assert requests[0].headers["x-access-key"] == "env-key"
-    assert requests[0].headers["user-agent"] == "trackee-python/0.1.0"
+    assert requests[0].headers["user-agent"] == f"trackee-python/{version('trackee')}"
     assert requests[0].url == "https://api.trackee.dev/v1/health"
     client.close()
     assert not raw.is_closed
